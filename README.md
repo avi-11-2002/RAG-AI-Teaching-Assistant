@@ -4,7 +4,7 @@ A Python-based Retrieval-Augmented Generation (RAG) application that answers que
 
 ## 🎥 Project Demo
 
-[https://github.com](https://github.com/user-attachments/assets/2e7f16a5-b5c9-4330-a79e-b6a67f1ea511)
+[Watch Project Demo](https://github.com/user-attachments/assets/2e7f16a5-b5c9-4330-a79e-b6a67f1ea511)
 
 ## 📸 Screenshots
 
@@ -31,7 +31,7 @@ When a user asks a question, the application generates a query embedding and ret
 ## ✨ Features
 
 - Video-to-audio conversion using FFmpeg.
-- Speech transcription using Whisper large-v2.
+- Speech transcription using Whisper (large-v2).
 - Hindi-to-English transcription and translation.
 - Transcript preprocessing and chunk merging.
 - Text embedding generation using BGE-M3.
@@ -58,8 +58,8 @@ When a user asks a question, the application generates a query embedding and ret
 3. **Chunking:** Organizes transcripts into structured JSON chunks with video titles and timestamps.
 4. **Embedding Generation:** Generates vector embeddings using BGE-M3 through Ollama.
 5. **Vector Storage:** Stores embeddings, transcript text, and metadata in ChromaDB.
-6. **Retrival:** Converts the user's query into an embedding and retrieves the top 5 relevant chunks using dense semantic search.
-6. **Answer Generation:** Uses Llama 3.2 to generate answers based on the retrieved context.
+6. **Retrieval:** Converts the user's query into an embedding and retrieves the top 5 relevant chunks using dense semantic search.
+7. **Answer Generation:** Uses Llama 3.2 to generate answers based on the retrieved context.
 
 ## 📂 Project Structure
 
@@ -70,6 +70,7 @@ RAG-AI-Teaching-Assistant/
 │   ├── Output_1.png
 │   ├── Outpur_2.png
 │   └── RAG_demo.mp4
+├── Videos/
 ├── Audios/
 ├── jsons/
 ├── newjsons/
@@ -174,6 +175,7 @@ Enter your question when prompted. The application retrieves the top 5 relevant 
 - Working with speech transcription and text preprocessing.
 - Generating and managing text embeddings.
 - Implementing semantic search using vector databases.
+- Generating contextual answers using Llama 3.2
 - Building an end-to-end AI-powered question-answering application.
 
 ## 👨‍💻 Author
