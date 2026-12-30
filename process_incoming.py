@@ -3,8 +3,6 @@ import re
 import json
 
 from ollama import embed, generate
-from sentence_transformers import CrossEncoder
-from rank_bm25 import BM250kapi
 
 chroma_client = chromadb.PersistentClient(
     path="./chroma_db"
@@ -12,10 +10,6 @@ chroma_client = chromadb.PersistentClient(
 
 collection = chroma_client.get_collection(
     name="my_collection"
-)
-
-reranker = CrossEncoder(
-    "cross-encoder/ms-marco-MiniLM-L-6-v2"
 )
 
 def create_embedding(text_list):
@@ -55,15 +49,20 @@ results = collection.query(
     n_results=5
 )
 
+def format_timestamp(seconds):
+    minutes = int(seconds // 60)
+    seconds = int(seconds % 60)
+    return f"{minutes:02d}:{seconds:02d}"
+
 retrieved_chunks = []
 for i in range(len(results["documents"][0])):
-    metadata = results["metadatas"][0][1]
+    metadata = results["metadatas"][0][i]
 
     retrieved_chunks.append({
         "title": metadata["title"],
         "number": metadata["number"],
-        "start": metadata["start"],
-        "end": metadata["end"],
+        "start": format_timestamp(metadata["start"]),
+        "end": format_timestamp(metadata["end"]),
         "text": results["documents"][0][i]        
     })
 
@@ -72,7 +71,7 @@ prompt = f'''These are the videos of WEB Development course. Here are video subt
 {retrieved_chunks}
 ---------------------------------
 "{incoming_query}"
-User asked this question related to the video chunks, you have to answer in a human way (dont mention the above format, its just for you) where and how much content is taught in which video (in which video and at what timestamp) and guide the user to go to that particular video. If user asks unrelated question, tell him that you can only answer questions related to the course
+User asked this question related to the video chunks, you have to answer in a human way (dont mention the above format, its just for you) where and how much content is taught in which video (in which video and at what timestamp) and guide the user to go to that particular video.Answer only using the provided video chunks, do not invent video numbers, titles or timestamps. If the retrieved context doesn't contain the answer, clearly say that the information wasn't found in the course videos.If the question is unrelated to the course, tell him that you can only answer questions related to the course.Don't mention any youtube search and links just give point to point answer of video number with timestamps. 
 '''
 with open("prompt.txt", "w", encoding="utf-8") as f:
     f.write(prompt)

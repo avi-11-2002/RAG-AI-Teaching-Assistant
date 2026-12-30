@@ -1,5 +1,7 @@
 # RAG AI Teaching Assistant
 
+A Python-based Retrieval-Augmented Generation (RAG) application that answers questions using the content of educational video lectures.
+
 ## 🎥 Project Demo
 
 [https://github.com](https://github.com/user-attachments/assets/2e7f16a5-b5c9-4330-a79e-b6a67f1ea511)
@@ -18,53 +20,46 @@
 
 ## 📌 About the Project
 
-RAG AI Teaching Assistant is a Python-based application that uses **Retrieval-Augmented Generation (RAG)** to answer questions from educational audio and video content.
+The RAG AI Teaching Assistant converts educational video lectures into a searchable knowledge base and answers questions based on their content.
 
-The project processes video lectures, converts audio into text using Whisper, divides the transcribed content into meaningful chunks, and generates embeddings using Ollama and BGE-M3.
+It uses OpenAI Whisper large-v2 to transcribe Hindi audio into English text and organizes the transcripts into timestamped JSON chunks.
 
-It uses **ChromaDB** for persistent vector storage and an enhanced retrieval pipeline combining dense search, BM25-based sparse search, Reciprocal Rank Fusion (RRF), and Cross-Encoder reranking to retrieve relevant information before generating answers using an LLM.
+The system generates text embeddings using BGE-M3 through Ollama and stores them in ChromaDB, a persistent vector database.
 
-The assistant helps users identify which video covers a particular topic and provides relevant timestamps to navigate directly to the required content.
+When a user asks a question, the application generates a query embedding and retrieves the top 5 relevant transcript chunks using dense semantic search. Finally, Llama 3.2 generates a contextual answer using the retrieved information, including relevant video titles and timestamps.
 
 ## ✨ Features
 
-- Converts videos into audio files.
-- Transcribes audio using OpenAI Whisper.
-- Processes and organizes transcribed content into JSON chunks.
-- Generates text embeddings using Ollama and BGE-M3.
-- Stores and retrieves embeddings using ChromaDB.
-- Implements dense semantic search for retrieving relevant chunks.
-- Uses BM25 for keyword-based sparse retrieval.
-- Combines dense and sparse search results using Reciprocal Rank Fusion (RRF).
-- Uses Cross-Encoder reranking to improve retrieval relevance.
-- Generates context-aware answers using Llama 3.2.
-- Provides relevant video titles, video numbers, and timestamps.
+- Video-to-audio conversion using FFmpeg.
+- Speech transcription using Whisper large-v2.
+- Hindi-to-English transcription and translation.
+- Transcript preprocessing and chunk merging.
+- Text embedding generation using BGE-M3.
+- Persistent vector storage using ChromaDB.
+- Dense semantic search to retrieve relevant transcript chunks.
+- Context-based answer generation using Llama 3.2.
+- Relevant video titles and timestamps in answers.
 
 ## 🛠️ Technologies Used
 
 - Python
-- OpenAI Whisper
+- OpenAI Whisper(large-v2)
 - Ollama
 - BGE-M3 Embeddings
 - Llama 3.2
 - ChromaDB
-- BM25 (`rank-bm25`)
-- Sentence Transformers
-- Cross-Encoder Reranking
-- NumPy
-- Pandas
-- Scikit-learn
+- FFmpeg
+- JSON
 
-## 🔍 RAG Retrieval Pipeline
+## 🔍 RAG Pipeline
 
-The project uses an enhanced retrieval pipeline to improve the relevance of retrieved video transcript chunks.
-
-1. **Text Embedding:** Converts the user's question into a vector using BGE-M3.
-2. **Dense Retrieval:** Retrieves semantically similar chunks from ChromaDB.
-3. **Sparse Retrieval:** Uses BM25 to retrieve chunks based on keyword relevance.
-4. **Result Fusion:** Combines dense and sparse retrieval results using Reciprocal Rank Fusion (RRF).
-5. **Reranking:** Uses a Cross-Encoder model to rerank candidate chunks based on their relevance to the user's question.
-6. **Answer Generation:** Passes the top-ranked chunks to Llama 3.2 to generate a context-aware answer.
+1. **Audio Extraction:** Converts educational videos into audio files using FFmpeg.
+2. **Transcription:** Uses Whisper large-v2 to transcribe and translate Hindi lectures into English.
+3. **Chunking:** Organizes transcripts into structured JSON chunks with video titles and timestamps.
+4. **Embedding Generation:** Generates vector embeddings using BGE-M3 through Ollama.
+5. **Vector Storage:** Stores embeddings, transcript text, and metadata in ChromaDB.
+6. **Retrival:** Converts the user's query into an embedding and retrieves the top 5 relevant chunks using dense semantic search.
+6. **Answer Generation:** Uses Llama 3.2 to generate answers based on the retrieved context.
 
 ## 📂 Project Structure
 
@@ -78,12 +73,12 @@ RAG-AI-Teaching-Assistant/
 ├── Audios/
 ├── jsons/
 ├── newjsons/
-├── chroma_db/              # Generated persistent vector database
+├── chroma_db/
 ├── audios_to_json.py
 ├── videos_to_audios.py
-├── preprocess_json.py      # Generates embeddings and stores them in ChromaDB
+├── preprocess_json.py
 ├── merge_chunks.py
-├── process_incoming.py     # Hybrid retrieval, reranking and answer generation
+├── process_incoming.py
 ├── prompt.txt
 ├── response.txt
 ├── requirements.txt
@@ -118,21 +113,11 @@ On Windows (PowerShell):
 pip install -r requirements.txt
 ```
 
-Ensure your `requirements.txt` includes the required packages, including:
-
-```text
-chromadb
-ollama
-sentence-transformers
-rank-bm25
-openai-whisper
-```
-
-Add any other packages required by your scripts.
+Install **FFmpeg** separately and ensure it is added to your system PATH.
 
 ### 4. Install Ollama and Download Models
 
-Install Ollama, then download the required models:
+Install [Ollama](https://ollama.com/), then download the required models:
 
 ```bash
 ollama pull bge-m3
@@ -141,35 +126,56 @@ ollama pull llama3.2
 
 Make sure the Ollama service is running before executing the project.
 
-### 5. Generate and Store Embeddings
+### 5. Prepare Video Transcripts
 
-Run the preprocessing script to generate embeddings from your JSON chunks and store them in ChromaDB:
+Place your educational video files inside the `Videos/` directory.
+
+Run the following scripts in order:
+
+**Extract audio from videos:**
+
+```bash
+python videos_to_audios.py
+```
+
+**Transcribe and translate audio into English:**
+
+```bash
+python audios_to_json.py
+```
+
+**Preprocess and merge transcript chunks:**
+
+```bash
+python merge_chunks.py
+```
+
+### 6. Generate and Store Embeddings
 
 ```bash
 python preprocess_json.py
 ```
 
-**Note:** Run this script when adding or updating your source transcript data or rebuilding your vector database. ChromaDB uses persistent local storage, so you do not need to regenerate embeddings every time you run the assistant.
+This generates text embeddings using BGE-M3 and stores the transcript data and metadata in ChromaDB.
 
-### 6. Run the AI Teaching Assistant
+**Note:** Run this script whenever you add or update transcript data. ChromaDB uses persistent local storage, so you do not need to regenerate embeddings every time you run the assistant.
+
+### 7. Run the AI Teaching Assistant
 
 ```bash
 python process_incoming.py
 ```
 
-Enter your question when prompted. The system retrieves relevant chunks, reranks them, and generates an answer with the corresponding video information and timestamps.
+Enter your question when prompted. The application retrieves the top 5 relevant transcript chunks and generates a contextual answer using Llama 3.2, along with relevant video titles and timestamps.
 
 ## 🎯 Learning Outcomes
 
 - Understanding Retrieval-Augmented Generation (RAG).
-- Working with audio transcription and text preprocessing.
+- Working with speech transcription and text preprocessing.
 - Generating and managing text embeddings.
-- Implementing vector databases using ChromaDB.
-- Understanding dense and sparse information retrieval.
-- Implementing BM25 and Reciprocal Rank Fusion.
-- Applying Cross-Encoder reranking to improve retrieval relevance.
+- Implementing semantic search using vector databases.
 - Building an end-to-end AI-powered question-answering application.
 
 ## 👨‍💻 Author
 
-[GitHub Profile](https://github.com/avi-11-2002)
+[Avinash](https://github.com/avi-11-2002)

@@ -7,7 +7,8 @@ chroma_client = chromadb.PersistentClient(
     path="./chroma_db"
 )
 collection = chroma_client.get_or_create_collection(
-    name="my_collection"
+    name="my_collection",
+    metadata={"hnsw:space": "cosine"}
 )
 
 def create_embedding(text_list):
@@ -22,23 +23,29 @@ def create_embedding(text_list):
         all_embeddings.extend(response["embeddings"])
     return all_embeddings
 
-jsons = sorted(os.listdir("newjsons"))
+jsons = sorted(
+    file for file in os.listdir("newjsons")
+    if file.endswith(".json")
+)
 
-chunk_id = 0
 
 for json_file in jsons:
     with open(f"newjsons/{json_file}", "r", encoding="utf-8") as f:
         content = json.load(f)
     print(f"Creating Embeddings for {json_file}")
     embeddings = create_embedding([c["text"] for c in content["chunks"]])
+    collection.delete(
+        where={"source": json_file}
+    )
 
     for i, chunk in enumerate(content["chunks"]):
-        chunk_id += 1
+        chunk_id = f"{json_file}_{i}"
         collection.upsert(
-            ids=[str(chunk_id)],
+            ids=[chunk_id],
             embeddings = [embeddings[i]],
             documents = [chunk["text"]],
             metadatas = [{
+                "source": json_file,
                 "title" : chunk["title"],
                 "number" : chunk["number"],
                 "start" : chunk["start"],
