@@ -46,7 +46,6 @@ for json_file in jsons:
             f"expected {len(chunks)}, received {len(embeddings)}"
         )
 
-    # Replace previously stored chunks from this source file.
     collection.delete(where={"source": json_file})
 
     ids = []
@@ -64,7 +63,6 @@ for json_file in jsons:
             "end": chunk["end"]
         })
 
-    # Send records to ChromaDB in batches instead of one request per chunk.
     batch_size = 32
     for i in range(0, len(chunks), batch_size):
         end = i + batch_size
